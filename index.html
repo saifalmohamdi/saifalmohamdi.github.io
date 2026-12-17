@@ -340,28 +340,37 @@ function fmt(t){
   String(t||'').split('\n').forEach(l=>{const m=l.match(/^\s*[>|]\s?(.*)$/);if(m)q.push(esc(m[1]));else{fl();if(l.trim())o.push(`<p>${esc(l)}</p>`)}});
   fl();return o.join('');
 }
+const NK=['زواج','دية','مولود','تعزية','تهنئة','خبر'];
+const NI={'زواج':'💍','دية':'🤝','مولود':'👶','تعزية':'🕊️','تهنئة':'🎉','خبر':'📣'};
+const cardS=s=>`<article class="card"><h3>${NK.includes(s.k)?(NI[s.k]||"")+" ":""}${esc(s.t)}</h3><span class="tag">${esc(s.k)}</span>${s.d?`<span class="tag" style="margin-inline-start:.4rem">${esc(s.d)}</span>`:""}<div class="txt${s.k==='قصيدة'?' po':''}">${fmt(s.x)}</div>${s.im?`<figure><img src="${s.im}" alt="">${s.c?`<figcaption>${esc(s.c)}</figcaption>`:''}</figure>`:''}${A?`<div class="row" style="justify-content:flex-start"><button class="b" data-e="${s.id}">تعديل</button><button class="b r" data-d="${s.id}">حذف</button></div>`:''}</article>`;
 function renderS(){
-  $('#sv').innerHTML=`<h2>📚 القصص والتاريخ</h2><div class="wrap">${A?'<button class="b g" id="sa">＋ إضافة قصة أو قصيدة أو ذكرى</button>':''}
-  ${S.length?S.map(s=>`<article class="card"><h3>${esc(s.t)}</h3><span class="tag">${esc(s.k)}</span><div class="txt${s.k==='قصيدة'?' po':''}">${fmt(s.x)}</div>${s.im?`<figure><img src="${s.im}" alt="">${s.c?`<figcaption>${esc(s.c)}</figcaption>`:''}</figure>`:''}${A?`<div class="row" style="justify-content:flex-start"><button class="b" data-e="${s.id}">تعديل</button><button class="b r" data-d="${s.id}">حذف</button></div>`:''}</article>`).join(''):'<p class="sub">لا توجد قصص بعد.</p>'}</div>`;
+  const N=S.filter(s=>NK.includes(s.k)),T=S.filter(s=>!NK.includes(s.k));
+  $('#sv').innerHTML=`<h2>📰 أخبار العائلة</h2><div class="wrap">${A?'<button class="b g" id="na">＋ إضافة خبر (زواج، دية، مولود…)</button>':''}
+  ${N.length?N.map(cardS).join(''):'<p class="sub">لا توجد أخبار بعد.</p>'}</div>
+  <h2>📚 القصص والتاريخ</h2><div class="wrap">${A?'<button class="b g" id="sa">＋ إضافة قصة أو قصيدة أو ذكرى</button>':''}
+  ${T.length?T.map(cardS).join(''):'<p class="sub">لا توجد قصص بعد.</p>'}</div>`;
 }
 $('#sv').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='sa')editS();
+  else if(t.id==='na')editS(null,true);
   else if(t.dataset.e)editS(t.dataset.e);
   else if(t.dataset.d&&await confirmD('حذف هذا العنصر؟','حذف')){S=S.filter(x=>x.id!==t.dataset.d);save();renderS();toast('تم الحذف')}
 });
-function editS(id){
-  const s=id?S.find(x=>x.id===id):{t:'',k:'قصة',x:'',im:''};
+function editS(id,news){
+  const s=id?S.find(x=>x.id===id):{t:'',k:news?'خبر':'قصة',x:'',im:'',d:''};
+  news=NK.includes(s.k);
   const m=modal(`<h2>${id?'تعديل':'إضافة'}</h2>
   <label>العنوان<input id="ft" value="${esc(s.t)}"></label>
-  <label>النوع<select id="fk">${KS.map(k=>`<option ${k===s.k?'selected':''}>${k}</option>`).join('')}</select></label>
-  <label>النص (لكتابة اقتباس ابدأ السطر بعلامة &gt;)<textarea id="fx" rows="9">${esc(s.x)}</textarea></label>${photoUI}<label>شرح الصورة أو الوثيقة وتفريغ نصها<textarea id="fc" rows="4">${esc(s.c||'')}</textarea></label>
+  <label>النوع<select id="fk">${(news?NK:KS).map(k=>`<option ${k===s.k?'selected':''}>${k}</option>`).join('')}</select></label>
+  ${news?`<label>التاريخ (مثلاً: ١٥ رجب ١٤٤٨هـ)<input id="fd" value="${esc(s.d||'')}"></label>`:''}
+  <label>${news?'التفاصيل (المكان، الوقت، المبلغ، طريقة المساهمة…)':'النص'} (لكتابة اقتباس ابدأ السطر بعلامة &gt;)<textarea id="fx" rows="9">${esc(s.x)}</textarea></label>${photoUI}<label>شرح الصورة أو الوثيقة وتفريغ نصها<textarea id="fc" rows="4">${esc(s.c||'')}</textarea></label>
   <p class="er" id="er"></p><div class="row" style="margin-top:0"><button class="b g" id="sv">حفظ</button></div>`);
   const getIm=photoCtl(m,s.im);
   m.querySelector('#sv').onclick=()=>{
     const t=m.querySelector('#ft').value.trim();if(!t){m.querySelector('#er').textContent='اكتب العنوان أولاً';return}
     const o=id?s:{id:uid()};
-    Object.assign(o,{t,k:m.querySelector('#fk').value,x:m.querySelector('#fx').value,c:m.querySelector('#fc').value,im:getIm()});
+    Object.assign(o,{t,k:m.querySelector('#fk').value,x:m.querySelector('#fx').value,c:m.querySelector('#fc').value,d:news?m.querySelector('#fd').value.trim():'',im:getIm()});
     if(!id)S.unshift(o);
     save();renderS();m.remove();toast('تم الحفظ');
   };
