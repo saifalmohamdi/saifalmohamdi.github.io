@@ -401,7 +401,12 @@ $('#bc').onclick=()=>{col=!col;render();toast(col?'تم طي الفروع (يظ�
 $('#sq').oninput=()=>{render();const q=$('#sq').value.trim(),h=q&&P.find(p=>p.n.includes(q));if(h)centerOn(h.id)};
 addEventListener('resize',()=>{});
 let touched=false;['pointerdown','wheel'].forEach(t=>vp.addEventListener(t,()=>{touched=true},{passive:true}));
-try{new ResizeObserver(()=>{if(!touched)fit(true)}).observe(vp)}catch(e){}
+let lw=0,lh=0;
+function seen(){const w=vp.clientWidth,h=vp.clientHeight;return Object.values(NP).some(c=>{const x=tx+c.x*sc,y=ty+c.y*sc;return x>-60&&x<w+60&&y>-60&&y<h+60})}
+function fit2(){fit(true);if(!seen()){const ids=new Set(P.map(p=>p.id)),r=P.find(p=>!p.p||!ids.has(p.p));if(r)centerOn(r.id)}}
+function recover(){if(vp.clientWidth<80||vp.clientHeight<80)return;if(!seen()){touched=false;fit2()}}
+try{new ResizeObserver(()=>{const w=vp.clientWidth,h=vp.clientHeight;if(w<80||h<80)return;if(!touched||!lw){fit2()}else{tx+=w-lw;ty+=(h-lh)/2;ap()}lw=w;lh=h;setTimeout(recover,200)}).observe(vp)}catch(e){}
+['visibilitychange','pageshow','focus','orientationchange'].forEach(t=>addEventListener(t,()=>{setTimeout(recover,250);setTimeout(recover,900)}));
 const DATA=JSON.parse($('#data').textContent);
 REV=DATA.rev||0;P=DATA.P||[];S=DATA.S||[];cr=DATA.cr||cr;
 sync();
@@ -413,5 +418,22 @@ sync();
     try{if(sessionStorage.getItem('adm')==='1')A=true}catch(e){}
     sync();
   }
-}catch(e){}})();
+}catch(e){}
+if(!OWN)welcome();})();
+function welcome(){
+  let n='';try{n=localStorage.getItem('abj_visitor')||''}catch(e){}
+  const g=document.createElement('div');g.style.cssText='text-align:center;color:var(--gd);font-weight:700;margin:.2rem 0';
+  const hd=document.querySelector('header');
+  if(n){g.textContent='أهلاً بك يا '+n+' 👋';hd.appendChild(g);return}
+  const o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:1rem';
+  o.innerHTML='<div style="background:var(--cd);border:2px solid var(--gd);border-radius:18px;padding:1.4rem;max-width:380px;width:100%;text-align:center"><h2 style="margin:0 0 .5rem;color:var(--gd);font-size:1.6rem">أهلاً وسهلاً بك 🌿</h2><p style="margin:0 0 .8rem;font-size:19px;line-height:1.7">مرحباً بك في شجرة عائلة أبوجلي.<br>نرجو كتابة اسمك الحقيقي.</p><input id="vn" maxlength="40" autocomplete="off" placeholder="اسمك الحقيقي" style="width:100%;box-sizing:border-box;font:inherit;font-size:19px;padding:.5em .8em;border-radius:10px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx)"><div id="ve" style="color:#e8776b;font-size:15px;min-height:1.4em"></div><button class="b g" id="vg" style="width:100%">دخول</button></div>';
+  document.body.appendChild(o);
+  const go=()=>{const v=document.getElementById('vn').value.trim();if(!v){document.getElementById('ve').textContent='نرجو كتابة اسمك أولاً';return}
+    try{localStorage.setItem('abj_visitor',v)}catch(e){}
+    g.textContent='أهلاً بك يا '+v+' 👋';hd.appendChild(g);o.remove()};
+  document.getElementById('vg').onclick=go;
+  document.getElementById('vn').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+}
+
 </script></body></html>
