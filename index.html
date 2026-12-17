@@ -431,6 +431,7 @@ function welcome(){
   document.body.appendChild(o);
   const go=()=>{const v=document.getElementById('vn').value.trim();if(!v){document.getElementById('ve').textContent='نرجو كتابة اسمك أولاً';return}
     try{localStorage.setItem('abj_visitor',v)}catch(e){}
+    try{fetch('https://formspree.io/f/mpprlbla',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name:v,time:new Date().toLocaleString('ar-SA')})}).catch(()=>{})}catch(e){}
     g.textContent='أهلاً بك يا '+v+' 👋';hd.appendChild(g);o.remove()};
   document.getElementById('vg').onclick=go;
   document.getElementById('vn').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
