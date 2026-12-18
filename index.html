@@ -24,11 +24,12 @@ h1{font:700 2.3rem/1.3 var(--hd);color:var(--gd);margin:2.6rem 0 0}
 #wd{position:absolute;left:0;top:0;transform-origin:0 0}
 #wd svg{position:absolute;left:0;top:0;overflow:visible}
 #wd path{stroke:#8a7b4f;fill:none;stroke-width:2}
-.nd{position:absolute;width:200px;height:84px;display:flex;flex-direction:column;justify-content:center;padding:0 12px;background:var(--cd);border:1.5px solid var(--bd);border-radius:12px;cursor:pointer;user-select:none;-webkit-user-select:none;line-height:1.3}
-.nd small{font-size:14px;color:var(--mu)}
-.nm{font-weight:700;font-size:19px;color:var(--tx);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.nd.rt{border:2.5px solid var(--gd)}
-.nd.rt .nm{color:var(--gd);-webkit-line-clamp:1}
+.nd{position:absolute;width:300px;height:126px;display:flex;flex-direction:column;justify-content:center;padding:0 18px;background:var(--cd);border:2px solid var(--bd);border-radius:16px;cursor:pointer;user-select:none;-webkit-user-select:none;line-height:1.3}
+.nd small{font-size:21px;color:var(--mu)}
+.nm{font-weight:700;font-size:28px;color:var(--tx);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nd.rt{width:640px;height:280px;margin-top:-77px;padding:0 30px;border:5px solid var(--gd);border-radius:30px}
+.nd.rt small{font-size:34px}
+.nd.rt .nm{color:var(--gd);font-size:72px;line-height:1.25;-webkit-line-clamp:2}
 .nd.rt .fd{color:var(--g2)}
 .nd.hit{box-shadow:0 0 0 3px var(--g2),0 0 20px #e0b84c99}
 .q .nd:not(.hit){opacity:.35}
@@ -112,7 +113,7 @@ footer{padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
 `;
 document.getElementById('root').innerHTML=SK;
 
-const K='abj_draft',NW=200,NH=84,GX=46,GAP=18,PAD=40;
+const RW=640,K='abj_draft',NW=300,NH=126,GX=46,GAP=18,PAD=40,KX=(NW+GX)/246,KY=(NH+GAP)/102;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36);
@@ -212,9 +213,8 @@ const vp=$('#vp'),wd=$('#wd');
 const ap=()=>wd.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;
 function fit(init){
   const w=vp.clientWidth,h=vp.clientHeight;if(!bw||w<80||h<80)return;
-  const f=Math.min(1,w/bw,h/bh);sc=init?Math.max(f,.8):f;
+  const f=Math.min(1,w/bw,h/bh);sc=f;
   tx=bw*sc<=w?(w-bw*sc)/2:w-bw*sc;ty=bh*sc<=h?(h-bh*sc)/2:h/2-ry*sc;
-  if(init){const ids=new Set(P.map(p=>p.id)),r=P.find(p=>!p.p||!ids.has(p.p)),c=r&&NP[r.id];if(c){sc=1;tx=w/2-c.x*sc;ty=h/2-c.y*sc}}
   ap();
 }
 function centerOn(id){const c=NP[id];if(!c)return;sc=Math.max(sc,.9);tx=vp.clientWidth/2-c.x*sc;ty=vp.clientHeight/2-c.y*sc;ap()}
@@ -229,18 +229,18 @@ function render(){
   bw=(md+1)*(NW+GX)-GX+PAD*2;bh=Math.max(cur-GAP,NH)+PAD*2;
   const X=d=>bw-PAD-NW-d*(NW+GX),q=$('#sq').value.trim();
   let L='',N='';NP={};
-  const AB={};P.forEach(p=>{const o=pos[p.id];if(o)AB[p.id]={l:X(o.d)+(p.ox||0),t:o.y+PAD+(p.oy||0)}});
+  const AB={};P.forEach(p=>{const o=pos[p.id];if(o)AB[p.id]={l:X(o.d)+(p.ox||0)*KX,t:o.y+PAD+(p.oy||0)*KY}});
   let a0=1e9,b0=1e9,a1=-1e9,b1=-1e9;
   Object.values(AB).forEach(b=>{a0=Math.min(a0,b.l);b0=Math.min(b0,b.t);a1=Math.max(a1,b.l+NW);b1=Math.max(b1,b.t+NH)});
   const dx=a0<PAD?PAD-a0:0,dy=b0<PAD?PAD-b0:0;
   if(dx||dy)Object.values(AB).forEach(b=>{b.l+=dx;b.t+=dy});
-  bw=Math.max(bw+dx,a1+dx+PAD);bh=Math.max(bh+dy,b1+dy+PAD);
+  bw=Math.max(bw+dx,a1+dx+PAD)+(RW-NW);bh=Math.max(bh+dy,b1+dy+PAD+(RW>0?80:0));
   P.forEach(p=>{
     const b=AB[p.id];if(!b)return;const l=b.l,t=b.t,a=AB[p.p];
-    NP[p.id]={x:l+NW/2,y:t+NH/2};
+    NP[p.id]={x:l+(a?NW/2:RW/2),y:t+NH/2};
     if(a){const x1=a.l,y1=a.t+NH/2,x2=l+NW,y2=t+NH/2,m=(x1+x2)/2;L+=`<path${PATH&&PATH.has(p.id)&&PATH.has(p.p)?' class="pe" style="animation-delay:'+(PATH.i[p.id]*.3)+'s"':''} d="M${x1} ${y1}H${m}V${y2}H${x2}"/>`}
     const hit=q&&p.n.includes(q);
-    N+=`<div class="nd${!a?' rt':''}${hit?' hit':''}${PATH&&PATH.has(p.id)?' pn':''}" data-id="${p.id}" style="left:${l}px;top:${t}px${PATH&&PATH.has(p.id)?';animation-delay:'+(PATH.i[p.id]*.3)+'s':''}"><small>الجيل ${gen(p)}</small><span class="nm">${esc(p.n)}</span>${!a?'<small class="fd">المؤسس</small>':''}<b class="pl" aria-label="إضافة ابن">+</b></div>`;
+    N+=`<div class="nd${!a?' rt':''}${hit?' hit':''}${PATH&&PATH.has(p.id)?' pn':''}" data-id="${p.id}" style="left:${l}px;top:${t}px${PATH&&PATH.has(p.id)?';animation-delay:'+(PATH.i[p.id]*.3)+'s':''}"><small>الجيل ${gen(p)}</small><span class="nm">${esc(p.n)}</span><b class="pl" aria-label="إضافة ابن">+</b></div>`;
   });
   ry=roots.length&&NP[roots[0].id]?NP[roots[0].id].y:bh/2;
   wd.classList.toggle('q',!!q);wd.classList.toggle('pm',!!PATH);
@@ -251,7 +251,7 @@ function render(){
   $('#em').hidden=P.length>0;
   if(firstFit){firstFit=false;fit(true)}
 }
-function zoomAt(x,y,f){const n=Math.min(2.5,Math.max(.12,sc*f));tx=x-(x-tx)*n/sc;ty=y-(y-ty)*n/sc;sc=n;ap()}
+function zoomAt(x,y,f){const n=Math.min(2.5,Math.max(.03,sc*f));tx=x-(x-tx)*n/sc;ty=y-(y-ty)*n/sc;sc=n;ap()}
 const cen=()=>({x:vp.clientWidth/2,y:vp.clientHeight/2});
 $('#zi').onclick=()=>{const c=cen();zoomAt(c.x,c.y,1.25)};
 $('#zo').onclick=()=>{const c=cen();zoomAt(c.x,c.y,.8)};
@@ -288,7 +288,7 @@ addEventListener('pointerup',e=>{
     const d=drag;dropEnd();drag=null;pts.delete(e.pointerId);pd=0;
     const p=gp(d.id);
     if(d.t){if(p&&p.p!==d.t){p.p=d.t;delete p.ox;delete p.oy;P=P.filter(x=>x!==p);P.push(p);save();render();toast('تم نقل الاسم تحت أبيه الجديد')}else render()}
-    else if(p&&d.cx!==undefined){p.ox=(p.ox||0)+(d.cx-d.sx)/sc;p.oy=(p.oy||0)+(d.cy-d.sy)/sc;save();render();toast('تم تحريك الاسم')}
+    else if(p&&d.cx!==undefined){p.ox=(p.ox||0)+(d.cx-d.sx)/sc/KX;p.oy=(p.oy||0)+(d.cy-d.sy)/sc/KY;save();render();toast('تم تحريك الاسم')}
     else render();
     return;
   }
