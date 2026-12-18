@@ -573,7 +573,27 @@ function welcome(){
     try{fetch('https://formspree.io/f/mpprlbla',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name:v,time:new Date().toLocaleString('ar-SA')})}).catch(()=>{})}catch(e){}
     g.textContent='أهلاً بك يا '+v+' 👋';hd.appendChild(g);o.remove()};
   document.getElementById('vg').onclick=go;
-  document.getElementById('vn').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  document.getElementById('vn').addEventListener('keydown',e=>{if(e.key==='Enter')go()});<!-- زر الرجوع السريع للمؤسس -->
+<button onclick="centerOnFounder()" style="position: fixed; bottom: 20px; right: 20px; z-index: 9999; background: #1e6b38; color: #fff; border: none; padding: 12px 18px; border-radius: 50px; font-size: 16px; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.3); cursor: pointer;">
+  📍 عطية المؤسس
+</button>
+
+<script>
+  function centerOnFounder() {
+    const allElements = document.querySelectorAll('*');
+    for (let el of allElements) {
+      if (el.children.length === 0 && el.textContent && el.textContent.includes('عطية')) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        break;
+      }
+    }
+  }
+
+  window.addEventListener('load', function() {
+    setTimeout(centerOnFounder, 300);
+  });
+</script>
+
 }
 
 </script></body></html>
