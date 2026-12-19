@@ -668,50 +668,89 @@ hatch:`§{background:repeating-linear-gradient(45deg,var(--cd) 0 {.22},color-mix
 folder:`§{background:var(--cd);border-color:var(--gd)}§::before{content:'';position:absolute;top:{-.34};right:{.2};width:{2.2};height:{.34};background:var(--gd);border-radius:{.2} {.2} 0 0}¶{border-radius:{.2} 0 {.2} {.2};border-width:{.03}}`,
 frame:`§{background:var(--cd);border-color:var(--gd);box-shadow:inset 0 0 0 {.07} var(--cd),inset 0 0 0 {.1} var(--gd),inset 0 0 {.4} #0008}¶{border-radius:{.1};border-width:{.05}}`};
 const mk=(n,a,b,bg,k,c,p,f,o,x)=>[n,{a,b,bg,n:k,c,p,f,o,...x}];
+const hx=h=>[1,3,5].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(2));
+const U=(w,h,b)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${b}</svg>`)}")`;
+const NZ=(f,o,c,k,b,ty,s)=>U(s,s,`<filter id='n' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'><feTurbulence type='${ty||'fractalNoise'}' baseFrequency='${f}' numOctaves='${o}' seed='${s%7+2}' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${c[0]} 0 0 0 0 ${c[1]} 0 0 0 0 ${c[2]} 0 0 0 ${k} ${b}'/></filter><rect width='100%' height='100%' filter='url(#n)'/>`);
+const CO=(a,fx,fy)=>U(90,90,`<g transform='matrix(${fx?-1:1} 0 0 ${fy?-1:1} ${fx?90:0} ${fy?90:0})' stroke='${a}' fill='none' stroke-linecap='round'><path d='M5 86V26Q5 5 26 5H86' stroke-width='3'/><path d='M15 86V34Q15 15 34 15H86' stroke-width='1.2' opacity='.7'/><path d='M27 28c19 0 19 25 0 25s-7-15 4-15' stroke-width='2'/><path d='M5 5h17L5 22z' fill='${a}' stroke='none'/><path d='M46 1.5l5 5-5 5-5-5zM1.5 46l5 5-5 5-5-5z' fill='${a}' stroke='none'/><circle cx='64' cy='6.5' r='2.4' fill='${a}' stroke='none'/><circle cx='6.5' cy='64' r='2.4' fill='${a}' stroke='none'/></g>`);
+const CR=a=>U(130,36,`<g fill='none' stroke='${a}' stroke-width='2.4' stroke-linecap='round'><path d='M6 8H50Q65 8 65 24Q65 8 80 8H124'/><path d='M50 8Q58 20 65 27Q72 20 80 8' stroke-width='1.3' opacity='.7'/></g><path d='M65 21l6 6-6 6-6-6z' fill='${a}'/><circle cx='6' cy='8' r='3' fill='${a}'/><circle cx='124' cy='8' r='3' fill='${a}'/>`);
+const DV=a=>U(430,18,`<g stroke='${a}' stroke-width='1.6' stroke-linecap='round'><path d='M4 9H186M244 9H426'/><path d='M40 9H170M260 9H390' stroke-width='3' opacity='.35'/></g><path d='M215 1l8 8-8 8-8-8z' fill='${a}'/><circle cx='194' cy='9' r='2.6' fill='${a}'/><circle cx='236' cy='9' r='2.6' fill='${a}'/>`);
+const TX={
+plain:(a,g,L)=>[[NZ('.8',2,L?[.3,.25,.1]:[1,.9,.7],.5,-.18,'',200),'200px']],
+wood:()=>[[NZ('.5 .012',2,[.06,.03,.01],1.6,-.5,'',300),'300px'],[NZ('.35 .02',2,[1,.78,.5],.6,-.3,'',260),'260px']],
+marble:(a,g,L)=>[[NZ('.005 .009',4,L?[.45,.47,.55]:[.85,.85,.9],1.9,-.8,'turbulence',520),'520px'],[NZ('.004 .006',3,hx(a),1.3,-.72,'turbulence',640),'640px']],
+leather:()=>[[NZ('.75',2,[0,0,0],1.3,-.4,'',160),'160px'],[NZ('.02',2,[1,.8,.55],.5,-.14,'',300),'300px']],
+carpet:a=>[[U(64,64,`<path d='M32 3 61 32 32 61 3 32Z' fill='none' stroke='${a}' stroke-width='2' opacity='.4'/><path d='M32 17 47 32 32 47 17 32Z' fill='${a}' opacity='.16'/><circle cx='32' cy='32' r='3' fill='${a}' opacity='.5'/>`),'64px'],[NZ('.9',2,[0,0,0],1.2,-.35,'',140),'140px']],
+star:a=>[[U(80,80,`<g fill='none' stroke='${a}' stroke-width='1.6' opacity='.32'><rect x='18' y='18' width='44' height='44'/><rect x='18' y='18' width='44' height='44' transform='rotate(45 40 40)'/><circle cx='40' cy='40' r='6'/></g><g fill='${a}' opacity='.3'><circle cx='0' cy='0' r='5'/><circle cx='80' cy='0' r='5'/><circle cx='0' cy='80' r='5'/><circle cx='80' cy='80' r='5'/></g>`),'80px']],
+lattice:a=>[[U(60,60,`<g fill='none' stroke='${a}' stroke-width='1.6' opacity='.3'><circle cx='30' cy='30' r='21'/><circle cx='0' cy='0' r='21'/><circle cx='60' cy='0' r='21'/><circle cx='0' cy='60' r='21'/><circle cx='60' cy='60' r='21'/></g>`),'60px']],
+tiles:a=>[[U(90,90,`<g fill='none' stroke='${a}' stroke-width='1.6' opacity='.34'><rect x='4' y='4' width='82' height='82'/><circle cx='45' cy='31' r='14'/><circle cx='45' cy='59' r='14'/><circle cx='31' cy='45' r='14'/><circle cx='59' cy='45' r='14'/></g><circle cx='45' cy='45' r='3.5' fill='${a}' opacity='.4'/>`),'90px']],
+scales:a=>[[U(48,24,`<path d='M0 24a24 24 0 0 1 48 0M-24 12a24 24 0 0 1 48 0M24 12a24 24 0 0 1 48 0' fill='none' stroke='${a}' stroke-width='1.6' opacity='.34'/>`),'48px 24px']],
+leaves:a=>[[U(64,64,`<g fill='${a}' opacity='.2'><path d='M32 60Q16 38 32 6Q48 38 32 60Z'/><path d='M0 28Q-10 12 4 -6Q18 12 0 28ZM64 28Q54 12 68 -6Q82 12 64 28Z'/></g><path d='M32 60V14' stroke='${a}' opacity='.28' fill='none'/>`),'64px']],
+stars:a=>[[U(130,130,`<g fill='${a}'><path d='M30 20l2.6 7.4 7.4 2.6-7.4 2.6L30 40l-2.6-7.4L20 30l7.4-2.6z' opacity='.5'/><path d='M96 84l2 5.6 5.6 2-5.6 2L96 99l-2-5.4-5.6-2 5.6-2z' opacity='.4'/><circle cx='84' cy='24' r='1.8' opacity='.5'/><circle cx='14' cy='88' r='1.6' opacity='.4'/><circle cx='60' cy='64' r='1.4' opacity='.35'/><circle cx='118' cy='56' r='1.5' opacity='.4'/></g>`),'130px']],
+sun:a=>[[`repeating-conic-gradient(from 0deg at 50% 36%,${a}22 0 2.5deg,transparent 2.5deg 11deg)`,'auto']],
+brush:a=>[[`linear-gradient(112deg,transparent 30%,${a}22 38%,transparent 46%)`,'auto'],[`linear-gradient(118deg,transparent 52%,${a}30 58%,transparent 66%)`,'auto'],[`linear-gradient(100deg,transparent 12%,${a}18 18%,transparent 24%)`,'auto']],
+arab:a=>[[U(100,100,`<g fill='none' stroke='${a}' stroke-width='1.8' opacity='.3' stroke-linecap='round'><path d='M0 50C25 10 75 90 100 50'/><path d='M0 0C25-40 75 40 100 0M0 100C25 60 75 140 100 100'/><path d='M50 50c0-18 14-18 14-6s-14 6-14-6M50 50c0 18-14 18-14 6s14-6 14 6'/></g><circle cx='50' cy='50' r='2.5' fill='${a}' opacity='.4'/>`),'100px']]};
+const RG=(a,g)=>`0 0 0 5px ${g},0 0 0 7px ${a},0 0 0 11px ${g},0 0 0 12px ${a}99,0 16px 44px #000b,inset 0 0 0 4px ${g},inset 0 0 0 5px ${a}88`;
+const FR={
+a:(a,g)=>`border:3px solid ${a};border-radius:6px!important;box-shadow:${RG(a,g)}`,
+b:(a,g)=>`border:3px solid ${a};border-radius:64px 64px 6px 6px!important;box-shadow:${RG(a,g)}`,
+c:(a,g)=>`border:14px solid;border-image:repeating-linear-gradient(45deg,${a} 0 5px,${g} 5px 10px,color-mix(in srgb,${a} 45%,${g}) 10px 15px) 14;border-radius:0!important;box-shadow:0 0 0 3px ${g},0 0 0 4px ${a},0 16px 44px #000b`,
+d:(a,g)=>`border:1px solid ${a};border-radius:2px!important;box-shadow:0 0 0 6px ${g},0 0 0 7px ${a},0 14px 40px #000b`,
+e:(a,g)=>`border:12px ridge color-mix(in srgb,${a} 60%,#2a170a);border-radius:4px!important;box-shadow:0 12px 36px #000c,inset 0 0 22px #000c`,
+f:(a,g)=>`border:2px solid ${a};border-radius:26px!important;box-shadow:0 0 0 5px ${g},0 0 0 6px ${a},0 0 0 10px ${g},0 0 0 12px ${a}aa,0 16px 44px #000b,inset 0 0 0 6px ${g},inset 0 0 0 7px ${a}77`};
+function ornFx(t){
+  let el=document.getElementById('orn-s'),ob=document.getElementById('orn');
+  if(!el){el=document.createElement('style');el.id='orn-s';document.head.append(el)}
+  if(!ob){ob=document.createElement('div');ob.id='orn';document.body.append(ob)}
+  if(!t||!t.tex){el.textContent='#orn{display:none}';return}
+  const a=t.a,g=t.bg,L=!!t.lt,fr=FR[t.fr]?t.fr:'a',ls=t.tex.split(',').flatMap(k=>(TX[k]||TX.plain)(a,g,L)),bi=ls.map(x=>x[0]).join(),bz=ls.map(x=>x[1]).join();
+  const cor=(d,s,ix,x)=>{const P=['left D top D','right D top D','left D bottom D','right D bottom D'].map(p=>p.replace(/D/g,d+'px')),im=ix.map(i=>CO(a,i&1,i>>1)),ps=ix.map(i=>P[i]),sz=ix.map(()=>s+' '+s);if(x){im.push(x);ps.push('center top '+d+'px');sz.push('clamp(90px,28vw,130px) auto')}return`background-image:${im};background-position:${ps};background-size:${sz};background-repeat:no-repeat`};
+  const gr=`radial-gradient(ellipse at 50% -8%,color-mix(in srgb,${a} 17%,transparent),transparent 62%)`,all=[0,1,2,3];
+  el.textContent=`html body{background-image:${gr},${bi}!important;background-size:auto,${bz}!important;background-attachment:fixed!important}
+body #tv{${FR[fr](a,g)};margin:.9rem 1.1rem!important;background-color:color-mix(in srgb,var(--bg) 88%,${L?'#fff':'#000'})!important;background-image:${gr},${bi}!important;background-size:auto,${bz}!important;background-attachment:scroll!important}
+body #tv::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:6;${cor(5,'clamp(48px,10vw,84px)',fr==='b'?[2,3]:all,CR(a))}}
+body header{background:${DV(a)} center bottom/min(430px,72%) 18px no-repeat;padding-bottom:1.7rem}
+#orn{display:block;position:fixed;inset:5px;z-index:4;pointer-events:none;border:2px solid ${a};border-radius:8px;box-shadow:inset 0 0 0 5px ${g},inset 0 0 0 6px color-mix(in srgb,${a} 65%,transparent);${cor(3,'clamp(34px,8vw,52px)',all)}}
+body h1{text-shadow:${L?'none':`0 2px 2px #000a,0 0 22px color-mix(in srgb,${a} 38%,transparent)`}}
+${L?'body .b.g,body .toast{color:#fff}':''}`;
+}
+const O=(n,a,b,bg,k,c,f,o,tex,fr,x)=>mk(n,a,b,bg,k,c,'lines',f,o,{tex,fr,...x});
+const LT=(tx,mu)=>({tx,mu,lt:1});
 const THEMES=[
- ['👑 ذهبي ملكي (الأصلي)',null],
- mk('🌌 ليل الصحراء','#e6c27a','#f0d494','#0b1226','arch','c','star','Aref Ruqaa','✦'),
- mk('🌿 زمرد ملكي','#d9b95b','#e8cc78','#071c16','double','r','diamond','Scheherazade New','❖'),
- mk('🔷 ياقوت أزرق','#7fb2ff','#a4c9ff','#081230','glass','g','grid','Cairo','◆'),
- mk('🍷 عنابي ملكي','#e8b86a','#f2cb88','#210a10','frame','e','arch','Markazi Text','❦'),
- mk('🔮 بنفسجي فاخر','#c9a7ff','#dcc3ff','#170d2b','soft','k','rings','El Messiri','✧'),
- mk('🏜 رمال الصحراء (فاتح)','#8a6a12','#a37d17','#f1e6c9','paper','d','lines','Harmattan','❋',{tx:'#2a2112',mu:'#6b5d3f'}),
- mk('🌹 فجر وردي','#f0a9b8','#f7c3cf','#26121c','leaf','c','dotsg','Lemonada','❀'),
- mk('🌲 غابة داكنة','#9fd37a','#b8e497','#0b160a','hatch','s','zig','Changa','❧'),
- mk('🔥 نحاسي','#e6924f','#f0aa6e','#1c1008','bevel','d','diag','Kufam','✺'),
- mk('🌅 سماء الفجر','#ffcf8a','#ffddab','#0c1030','oval','t','dots','Mirza','☼',{g:'linear-gradient(180deg,#0c1030,#3a1c5a 60%,#8a3a4a)'}),
- mk('🖤 رخام أسود وفضي','#d4d8de','#eceff3','#0b0b0c','line','e','check','Reem Kufi Ink','◈'),
- mk('⚡ نيون المدينة','#00f0ff','#7dfbff','#05060f','neon','g','grid','Rubik','⚡'),
- mk('🕌 محراب المسجد','#e3c77a','#f3dd9a','#0f2a24','arch','e','arch','Amiri Quran','☪'),
- mk('📜 مخطوطة قديمة','#6b3f14','#8a5420','#e9d8ae','paper','o','lines','Aref Ruqaa Ink','❦',{tx:'#2b1c0a',mu:'#6b5636'}),
- mk('🎨 جرافيك جريء','#ffd23f','#ff6b6b','#1a1a2e','brut','e','check','Lalezar','★'),
- mk('🌸 كرز ياباني','#ffb7c5','#ffd1dc','#1d0f1c','ink','c','dotsg','Katibeh','✿'),
- mk('🧊 جليد قطبي','#a8e6ff','#d4f3ff','#06202e','glass','e','diag','Tajawal','❄'),
- mk('🌊 أمواج البحر','#5ee0d0','#9ff0e6','#04242d','oval','c','waves','Baloo Bhaijaan 2','≈'),
- mk('🍃 ورق الشجر','#b9e769','#d6f59a','#0d2412','leaf','r','zig','Almarai','❦'),
- mk('🎫 تذكرة قديمة','#e8c37a','#f5dba3','#2a1d12','ticket','d','lines','Rakkas','✱'),
- mk('🛰 واجهة مستقبلية','#4dffb0','#9bffd3','#04110d','tech','s','grid','IBM Plex Sans Arabic','▣'),
- mk('🪵 خشب الجوز','#d9a066','#ecbb83','#2a1608','wood','e','lines','Mada','❖'),
- mk('🧁 حلوى باستيل','#d6336c','#e64980','#fff0f6','soft','o','dotsg','Marhey','❤',{tx:'#4a2036',mu:'#8a5a70'}),
- mk('🌙 رمضان','#ffd978','#ffe9a8','#0e1a3d','double','o','star','Noto Kufi Arabic','☪'),
- mk('🏺 فخار وطين','#e0a070','#f0b88a','#2b1a12','stamp','d','zig','Lateef','✹'),
- mk('🖋 حبر وقلم','#f2f2f2','#ffffff','#111111','ink','c','lines','Vibes','✒'),
- mk('🍊 برتقال منعش','#ff9f1c','#ffbf69','#1a0f00','grad','r','dots','Readex Pro','●'),
- mk('🌃 سايبر بنفسجي','#ff2bd6','#ff8bec','#0a0518','neon','k','diag','Vazirmatn','◉'),
- mk('⛰ جبال الثلج','#2a6f97','#468faf','#eaf4fb','line','s','zig','Alexandria','▲',{tx:'#12263a',mu:'#4b6b85'}),
- mk('🧵 تطريز تراثي','#e04b4b','#ff7a6b','#1f0e0e','hatch','o','diamond','Reem Kufi','✚'),
- mk('🌴 واحة النخيل','#7bd88f','#a8eeb5','#0c1f15','ribbon','r','waves','Zain','❦'),
- mk('🏛 رخام روماني','#8c7a4f','#a69368','#efeae0','frame','e','check','Noto Naskh Arabic','⚜',{tx:'#2b2618',mu:'#6e664f'}),
- mk('🎮 ألعاب ريترو','#39ff14','#b6ff9e','#0a0f0a','brut','d','grid','Handjet','▶'),
- mk('☕ قهوة عربية','#e7c9a0','#f5ddb9','#1f130c','wood','k','dots','Ruwudu','☕'),
- mk('🌈 قوس قزح','#ff5ea8','#ffa94d','#160b2e','grad','c','rings','Playpen Sans Arabic','✺'),
- mk('📚 مكتبة كلاسيكية','#c9a24b','#e3bf6a','#1b1410','folder','e','lines','Amiri','❦'),
- mk('🏔 غروب الصحراء','#ff8a3d','#ffb36b','#2a0f1a','ribbon','c','waves','Blaka','☀'),
- mk('💎 ألماس أسود','#9ee7ff','#d6f5ff','#050508','bevel','g','diamond','Zain','◇'),
- mk('🐪 ركب القوافل','#d8b27a','#ecca98','#241a10','stamp','e','dots','Jomhuria','✧')
+ ['👑 الافتراضي (ذهبي ملكي)',null],
+ O('1 🌿 زمرد ملكي','#d8b85c','#efd88a','#0a3326','double','r','Reem Kufi','❖','star','a'),
+ O('2 🧱 قرميد عتيق','#e9c37e','#f6dda4','#5b2214','frame','e','Aref Ruqaa','✦','tiles','c'),
+ O('3 🍷 عنابي مخملي','#e6b868','#f4d08e','#46091a','arch','r','Markazi Text','❦','arab','a'),
+ O('4 🌴 رمل وسعف النخيل','#8f6a1c','#a8801f','#efe2c0','paper','d','Harmattan','❋','leaves','d',LT('#33250f','#6e5a36')),
+ O('5 🕌 فيروز المحراب','#f1d78c','#fbe8b0','#0b5459','arch','c','Amiri','☪','star','b'),
+ O('6 🖤 أسود وذهب','#d4af37','#ecd069','#080808','line','e','Reem Kufi','◆','plain','d'),
+ O('7 🟤 جلد نحاسي','#f2cd9a','#ffe2b8','#6a3818','bevel','e','Kufam','✺','leather','a'),
+ O('8 🪵 مشربية خشبية','#dcaa62','#f1c887','#35200f','wood','e','Lateef','❖','lattice,wood','e'),
+ O('9 🤍 رخام أبيض وذهب','#a8842c','#c29a3a','#f4f1ea','frame','e','Scheherazade New','⚜','marble','d',LT('#2b2417','#6a5e44')),
+ O('10 ✨ أزرق ملكي ونجوم','#e8c872','#f8e0a0','#0e2250','arch','r','Aref Ruqaa','✦','stars','a'),
+ O('11 🍂 زيتوني عتيق','#d0b66c','#e6cf8a','#3a3320','hatch','c','Amiri','❧','arab','f'),
+ O('12 🫒 أخضر زيتوني','#e3d28e','#f4e8b4','#4a5a29','leaf','r','Noto Naskh Arabic','❦','leaves','a'),
+ O('13 🧶 سجاد أحمر','#e7c57c','#f6dca0','#5a0e14','double','e','Rakkas','❋','carpet','c'),
+ O('14 🩶 رخام فضي','#6c7885','#8794a2','#eceff2','frame','e','Cairo','◈','marble','d',LT('#1f2933','#586674')),
+ O('15 🏺 ذهب وكريم','#8c6314','#a97b1c','#f0deb0','ribbon','d','Markazi Text','❖','arab','a',LT('#3a2a0c','#745b2a')),
+ O('16 💠 فسيفساء أزرق','#f4dd9a','#fff0c0','#0f3380','double','g','El Messiri','◆','scales','c'),
+ O('17 ⚫ زخرفة سوداء','#c9a24b','#e6c36d','#101010','folder','e','Amiri Quran','۞','lattice','a'),
+ O('18 🌿 غار زيتوني','#ecdd96','#fbf0bc','#566632','leaf','c','Mada','❁','leaves','f'),
+ O('19 🍑 بلاط خوخي','#27598a','#3b78b2','#f7ddc3','stamp','d','Katibeh','✿','tiles','c',LT('#2a2118','#7a5f48')),
+ O('20 🔮 بنفسجي ملكي','#dcb85f','#f0d284','#2a1150','arch','r','Aref Ruqaa','❖','arab','a'),
+ O('21 🟢 بلاط أخضر','#e4c66e','#f6dd92','#0c4a43','double','e','Noto Kufi Arabic','◈','tiles','c'),
+ O('22 🌰 خشب بني','#e2b87a','#f6d19c','#47281a','wood','e','Lateef','❧','wood','e'),
+ O('23 🤍 أبيض بإطار ذهبي','#b8932f','#d1ab45','#fbf8f0','frame','e','Scheherazade New','❦','plain','f',LT('#2d2616','#7a6b4a')),
+ O('24 🌌 كحلي وفرشاة ذهب','#d9b650','#efd27c','#13224f','soft','c','Reem Kufi','✧','brush','a'),
+ O('25 🔷 أزرق ياقوتي','#a9d3ff','#d0e8ff','#0b2c62','glass','g','Cairo','❖','stars','f'),
+ O('26 ☀ شمس طينية','#ffe4a8','#fff0c8','#b0522a','ribbon','c','Lalezar','☼','sun','d'),
+ O('27 🌊 أخضر نعناعي','#b4ecc8','#d4f8e0','#124a43','oval','c','Almarai','❈','scales','f'),
+ O('28 ✴ أسود مذهّب','#e9c351','#fbe078','#0c0c0e','tech','g','IBM Plex Sans Arabic','✦','lattice','b'),
+ O('29 ☕ قهوة وخشب','#ffd79e','#ffe7c0','#3a2216','bevel','e','Ruwudu','✺','wood','a'),
+ O('30 🎩 أسود فاخر بسيط','#bfa05a','#dcc07c','#090909','line','e','Reem Kufi','◇','plain','d')
 ];
-if(THEMES.length!==40)console.error('THEMES',THEMES.length);
-function themeFx(){
+if(THEMES.length!==31)console.error('THEMES',THEMES.length);
+function themeFx(){themeFx0();ornFx(TH)}
+function themeFx0(){
   const t=TH,r=document.documentElement.style,bs=document.body.style,mx=(x,y,p)=>`color-mix(in srgb,${x} ${p}%,${y})`;
   let el=document.getElementById('thx');if(!el){el=document.createElement('style');el.id='thx';document.head.append(el)}
   let fl=document.getElementById('thf');if(!fl){fl=document.createElement('link');fl.id='thf';fl.rel='stylesheet';document.head.append(fl)}
@@ -749,8 +788,10 @@ function applyLook(){
   document.title=T;wd.classList.toggle('nog',SG);
 }
 function pickTheme(){
-  const m=modal(`<h2>🎨 مكتبة الثيمات</h2><p class="sub">اضغط على أي ثيم ويتغير شكل الموقع كله</p><div class="og">${THEMES.map((t,i)=>`<button class="b" data-t="${i}" style="${t[1]?`background:${t[1].bg};color:${t[1].a};border-color:${t[1].a}`:''}">${t[0]}</button>`).join('')}</div>`);
-  m.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;TH=THEMES[+b.dataset.t][1];save();applyLook();render();toast('تم تطبيق الثيم: '+THEMES[+b.dataset.t][0].replace(/^\S+\s/,''))});
+  const sw=x=>{if(!x.tex)return'background:'+x.bg;const ls=x.tex.split(',').flatMap(k=>(TX[k]||TX.plain)(x.a,x.bg,x.lt));return`background-color:${x.bg};background-image:${ls.map(l=>l[0])};background-size:${ls.map(l=>l[1])}`};
+  const m=modal(`<h2>🎨 التصاميم والزخارف</h2><p class="sub">٣٠ تصميماً فاخراً — اضغط على أي تصميم ويتغير شكل الموقع كله</p><div class="og">${THEMES.map((t,i)=>`<button class="b" data-t="${i}">${t[0]}</button>`).join('')}</div>`);
+  m.querySelectorAll('[data-t]').forEach(b=>{const x=THEMES[+b.dataset.t][1];if(x)b.style.cssText=`${sw(x)};color:${x.a};border:3px double ${x.a};border-radius:12px;min-height:78px;font-weight:700;text-shadow:0 1px 3px ${x.lt?'#fff9':'#000d'}`});
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=THEMES[+b.dataset.t];TH=t[1];save();applyLook();render();toast('تم تطبيق التصميم: '+t[0])});
 }
 function editTitle(){
   const m=modal(`<h2>✏️ العنوان والشعار</h2><label>عنوان الشجرة<input id="tt" value="${esc(T)}" maxlength="60"></label><label>العبارة الترحيبية / الشعار (اختياري)<input id="tl" value="${esc(SL)}" maxlength="120" placeholder="مثال: أهلاً بكم في بيت العائلة"></label><div class="row"><button class="b g" id="ts">حفظ</button></div>`);
@@ -834,7 +875,7 @@ function optionsMenu(){
   const it=[
    ['h','لوحة التحكم المتقدمة'],
    ['👥 زوار اليوم','',visitorsToday],
-   ['🎨 مكتبة الثيمات (40 ثيم)','',pickTheme],
+   ['🎨 التصاميم والزخارف (30 تصميم فاخر)','',pickTheme],
    ['📢 شريط الأخبار العاجل','',newsMgr],
    ['✏️ العنوان والشعار','',editTitle],
    ['💬 صندوق آراء الزوار','',feedbackBox],
