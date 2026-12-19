@@ -827,7 +827,7 @@ function welcome(){
   let n='';try{n=localStorage.getItem('abj_visitor')||''}catch(e){}
   const g=document.createElement('div');g.style.cssText='text-align:center;color:var(--gd);font-weight:700;margin:.2rem 0';
   const hd=document.querySelector('header');
-  if(n){g.textContent='أهلاً بك يا '+n+' 👋';hd.appendChild(g);return}
+  if(n){g.textContent='أهلاً بك يا '+n+' 👋';hd.appendChild(g);try{sendEvt({type:'عودة زائر',name:n,message:'دخل الموقع مرة ثانية'})}catch(e){}return}
   const o=document.createElement('div');
   o.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:1rem';
   o.innerHTML='<div style="background:var(--cd);border:2px solid var(--gd);border-radius:18px;padding:1.4rem;max-width:380px;width:100%;text-align:center"><h2 style="margin:0 0 .5rem;color:var(--gd);font-size:1.6rem">أهلاً وسهلاً بك 🌿</h2><p style="margin:0 0 .8rem;font-size:19px;line-height:1.7">مرحباً بك في شجرة عائلة أبوجلي.<br>نرجو كتابة اسمك الحقيقي.</p><input id="vn" maxlength="40" autocomplete="off" placeholder="اسمك الحقيقي" style="width:100%;box-sizing:border-box;font:inherit;font-size:19px;padding:.5em .8em;border-radius:10px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx)"><div id="ve" style="color:#e8776b;font-size:15px;min-height:1.4em"></div><button class="b g" id="vg" style="width:100%">دخول</button></div>';
