@@ -80,38 +80,12 @@
 
   /* لوحة رابط الدعوة (للمالك) */
   window.familyGate = { openSettings: function () {
-    var base = location.origin + location.pathname;
-    screen('<h3>رابط الدعوة السري</h3><button id="copy">نسخ رابط الدعوة</button>' +
-      '<input id="n" placeholder="الرمز الجديد (8 خانات أو أكثر)">' +
-      '<input id="repo" placeholder="username/repository">' +
-      '<input id="path" value="key.json">' +
-      '<input id="t" type="password" placeholder="GitHub Token">' +
-      '<button id="save">تغيير الرمز</button><p id="m"></p><button id="x">إغلاق</button>');
-    var user = location.hostname.split('.')[0], name = location.pathname.split('/')[1] || location.hostname;
-    $('repo').value = LS.getItem('fg_repo') || (location.hostname.endsWith('github.io') ? user + '/' + name : '');
-    $('t').value = LS.getItem('abj_tok') || '';
+    var link = location.origin + location.pathname;
+    screen('<h3>رابط العائلة</h3><button id="copy">نسخ الرابط</button><p id="m"></p><button id="x">إغلاق</button>');
     $('x').onclick = function () { ui.innerHTML = ''; };
     $('copy').onclick = function () {
-      var link = base + '?key=' + encodeURIComponent(LS.getItem('fg_code'));
       navigator.clipboard.writeText(link).then(function () { $('m').textContent = 'تم النسخ'; },
         function () { $('m').textContent = link; });
-    };
-    $('save').onclick = async function () {
-      var code = $('n').value.trim(), repo = $('repo').value.trim(), m = $('m');
-      if (code.length < 8) { m.textContent = 'الرمز قصير'; return; }
-      m.textContent = 'جاري الحفظ...';
-      try {
-        var url = 'https://api.github.com/repos/' + repo + '/contents/' + $('path').value.trim();
-        var h = { Authorization: 'Bearer ' + $('t').value.trim(), Accept: 'application/vnd.github+json' };
-        var old = await fetch(url, { headers: h, cache: 'no-store' });
-        if (!old.ok) throw old.status;
-        var res = await fetch(url, { method: 'PUT', headers: h, body: JSON.stringify({
-          message: 'update invite key', sha: (await old.json()).sha,
-          content: btoa(JSON.stringify({ hash: await sha(code) })) }) });
-        if (!res.ok) throw res.status;
-        LS.setItem('fg_code', code); LS.setItem('fg_repo', repo);
-        m.textContent = 'تم. انتظر دقيقتين ثم انسخ الرابط وأرسله';
-      } catch (e) { m.textContent = 'فشل الحفظ (' + e + '). تأكد من التوكن واسم المستودع'; }
     };
   } };
 
@@ -123,12 +97,6 @@
         reg.active.postMessage([location.href].concat(performance.getEntriesByType('resource').map(function (r) { return r.name; })));
       });
     }
-    var fromUrl = new URLSearchParams(location.search).get('key');
-    var saved = LS.getItem('fg_code');
-    try {
-      if (await check(fromUrl)) unlock(fromUrl);
-      else if (await check(saved)) unlock(saved);
-      else lock();
-    } catch (e) { lock('افتح الموقع مرة واحدة وأنت متصل بالإنترنت'); }
+    unlock('');
   })();
 })();
